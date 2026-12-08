@@ -1,0 +1,42 @@
+
+name: Build Baheri Library APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: |
+          mkdir appsrc
+          unzip -q BAHERI_LIBRARY_ANDROID_SOURCE.zip -d appsrc
+
+      - name: Build APK
+        run: |
+          cd appsrc/BAHERI_LIBRARY_ANDROID
+          gradle wrapper --gradle-version 8.9
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BAHERI-LIBRARY-APK
+          path: appsrc/BAHERI_LIBRARY_ANDROID/app/build/outputs/apk/debug/*.apk
